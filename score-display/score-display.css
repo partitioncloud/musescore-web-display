@@ -211,7 +211,7 @@
   margin: 3px 0px;
 }
 
-.slcwd-playback-button:hover {
+.slcwd-playback-button:hover:not(:disabled) {
   background: #0067B8 !important; /* white text on it has a 5.8:1 contrast ratio */
   color: white;
 }
@@ -223,6 +223,11 @@
 
 .slcwd-pause {
   margin-left: 4px;
+}
+
+/* Faster than the default spin, as it is the main loading feedback */
+.slcwd-pause .slcwd-spinner {
+  animation-duration: 1s;
 }
 
 .slcwd-playback-progress {

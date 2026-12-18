@@ -3,10 +3,11 @@
     <button
       @click="playPause"
       :disabled="!loaded"
-      :aria-label="isPlaying ? 'Pause' : 'Play'"
+      :aria-label="!loaded ? 'Loading' : isPlaying ? 'Pause' : 'Play'"
       class="slcwd-button slcwd-playback-button slcwd-pause"
     >
-        <i :class="['las', isPlaying ? 'la-pause' : 'la-play']"></i>
+        <i v-if="!loaded" class="las la-circle-notch slcwd-spinner"></i>
+        <i v-else :class="['las', isPlaying ? 'la-pause' : 'la-play']"></i>
     </button>
     <button
       @wheel.prevent="addProgress($event.wheelDelta / 120)"
