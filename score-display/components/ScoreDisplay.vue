@@ -61,6 +61,7 @@ import PagesDisplay from "./PagesDisplay.vue";
  *   - `graphic-%d.svg`, the SVG of all pages.
  *   - Optionally `measures.mpos`, the measure position references.
  * - If type is mscz or pdf, `src` points to the score file
+ * - If type is pdf, `mpos` can point to an mpos file
  * - Other sources to display the score from can be added with <score-view src type> elements.
  *   If there are several, the user can switch between them. The first one is displayed by default,
  *   after `src` if it is a view: always for pdf & wd-data, for mscz only with `isView` (or if there is no <score-view>)
@@ -74,6 +75,7 @@ export default {
         type: { type: String, required: false, default: "wd-data" },
         isView: { type: Boolean, required: false, default: false },
         extraFonts: { type: [Array, String], required: false, default: () => [] },
+        mpos: { type: String, required: false }
     },
     setup(props) {
         const tracks_ref = Vue.ref(props.tracks || []);
@@ -84,7 +86,7 @@ export default {
             requestAnimationFrame(() => { // DOM is not ready yet
                 extraViews.value = Array.from(host.getElementsByTagName("score-view")).map(el => newView(
                     el.textContent.trim(), el.getAttribute('src'), el.getAttribute('type') ?? "pdf",
-                    parseFonts(el.getAttribute('extra-fonts'))
+                    parseFonts(el.getAttribute('extra-fonts')), el.getAttribute('mpos')
                 ))
 
                 if (!props.tracks.length) {
@@ -194,10 +196,10 @@ export default {
             return typeof value == "string" ? JSON.parse(value) : value
         }
 
-        function newView(name, src, type, extraFonts) {
+        function newView(name, src, type, extraFonts, mpos) {
             return Vue.shallowReactive({
                 name: name || (type == "pdf" ? "PDF" : "Score"),
-                src, type, extraFonts,
+                src, type, extraFonts, mpos,
                 loader: null, started: false,
                 meta: null, graphics: null, positions: noPositions,
                 errored: false, errorMessage: "Reload the page to try again."
@@ -211,7 +213,7 @@ export default {
             } else if (view.type == "wd-data") {
                 view.loader = new WdDataLoader(view.src);
             } else if (view.type == "pdf") {
-                view.loader = new PdfLoader(view.src);
+                view.loader = new PdfLoader(view.src, {mpos: view.mpos});
             } else {
                 console.error(`Unknown source type  "${view.type}".`);
                 view.errored = true;
@@ -220,7 +222,7 @@ export default {
 
         // Create the loader for `src` (it may be needed for the audio even if it is not displayed)
         Vue.watchEffect(() => {
-            mainView.value = newView(null, props.src, props.type, parseFonts(props.extraFonts))
+            mainView.value = newView(null, props.src, props.type, parseFonts(props.extraFonts), props.mpos)
             createLoader(mainView.value)
         })
 

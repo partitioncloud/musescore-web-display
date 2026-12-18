@@ -1,6 +1,7 @@
 // Load a PDF file with pdf.js (https://mozilla.github.io/pdf.js/).
 // Like webmscore, it is only loaded when needed.
 import {fetchOk} from "../fetch.js";
+import {parseMposXml} from "../utils.js";
 import {PDFJS_DIRECTORY} from "../config.js";
 
 // Pages are rendered to images, at 3 times the PDF resolution (72 dpi)
@@ -22,8 +23,9 @@ async function ensure_pdfjs() {
 
 // Load data from a PDF file
 export class PdfLoader {
-  constructor (src) {
+  constructor (src, options = {}) {
     this.src = src;
+    this.mpos = options.mpos ?? null;
 
     this.pdf = this.load_pdf();
   }
@@ -50,10 +52,19 @@ export class PdfLoader {
 
   /** There is no way to know when a measure is played from a PDF */
   async loadPos(savePositions) {
-    return {
-      events: [],
-      elements: {}
-    };
+    if (savePositions) { console.warn("Attempting to load positions with savePositions=true for a pdf score")}
+
+    if (this.mpos === null) {
+        return {
+        events: [],
+        elements: {}
+      };
+    }
+
+    const response = await fetchOk(this.mpos);
+    const mposXml = new DOMParser().parseFromString(await response.text() ?? '<none />', 'application/xml'); // What happens if not found ?
+
+    return parseMposXml(mposXml);
   }
 
   /** Render a page as an SVG that only contains an image, as the pages display expects SVGs */

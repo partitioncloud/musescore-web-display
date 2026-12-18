@@ -4,14 +4,15 @@
         <div class="slcwd-page-placeholder-i">{{ id + 1 }}</div>
     </div>
     <svg v-else class="slcwd-page-graphic" :viewBox="svgParsed[0]">
+        <g v-html="svgParsed[1]" />
         <rect v-if="highlighterElement"
           :x="highlighterElement.pos[0]"
           :y="highlighterElement.pos[1]"
           :width="highlighterElement.size[0]"
           :height="highlighterElement.size[1]"
           fill="#d7e7ff"
+          style="mix-blend-mode: multiply; pointer-events: none"
         />
-        <g v-html="svgParsed[1]" />
         <rect v-for="element in clickableElements"
           :x="element.pos[0]"
           :y="element.pos[1]"

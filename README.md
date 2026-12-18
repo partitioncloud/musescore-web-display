@@ -46,7 +46,7 @@ You have three options to embed a score:
 1. export all files using the [python script](./py-script/wd_export.py), and serve these files directly to the client
 2. serve directly the MuseScore (mscz) file, that will be processed in the client's browser.  
    This will be a bit heavier for the client (~20MB), [exclude very old browsers](https://github.com/partitioncloud/webmscore?tab=readme-ov-file#browser-support), [may need a bit of setup to get all fonts working](https://github.com/partitioncloud/webmscore?tab=readme-ov-file#load-extra-fonts) on some scores, but will simplify your backend
-3. serve directly a PDF file, that will be rendered in the client's browser (no measure highlighting during playback in that case)
+3. serve directly a PDF file, that will be rendered in the client's browser
 
 #### Serving from exported directory
 
@@ -100,7 +100,10 @@ Your component will look like that:
 ```
 
 The pages are rendered in the client's browser with [pdf.js](https://mozilla.github.io/pdf.js/), loaded when needed: from a CDN, or from your server with the `no-cdn.js` variants (see below).  
-There is no way to know where the measures are in a PDF, so the current measure won't be highlighted during playback, and clicking on a measure won't seek in the audio.
+If you have an `mpos` file (can be exported from musescore), the current measure can be highlighted during playback by adding an `mpos` attribute:
+```html
+<score-display src="/your/score/data/path.pdf" mpos="/your/score/data/measures.mpos" type="pdf">
+  ```
 
 #### Mixing several sources
 
