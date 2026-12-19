@@ -11,7 +11,7 @@
     <TrackMixer v-for="track in filteredTracks"
       :key="track.trackId"
       :trackAudioParams="track"
-      :trackName="track.trackName"
+      :trackName="track.displayName"
       :trackId="track.trackId"
       @toggle-muted="toggleMuted(track.trackId)"
       @toggle-solo="toggleSolo(track.trackId)"
